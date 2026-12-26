@@ -1,0 +1,142 @@
+import { NotebookPanel } from '@jupyterlab/notebook';
+import { staleCellError } from '../errors';
+import { NotebookAdapter } from '../jupyter/notebookAdapter';
+import { LIMITS } from '../limits';
+import {
+  IAccessManager,
+  IActivityLog,
+  IProposalManager
+} from '../tokens';
+import { CellType, IProposalPayload } from '../types';
+import { computeLineDiff } from '../utils/diff';
+import { computeSourceHash } from '../utils/hash';
+import {
+  assertObject,
+  optionalBoolean,
+  optionalEnum,
+  optionalInteger,
+  optionalString,
+  requireString,
+  validateStringArray
+} from '../utils/validation';
+
+export function getCellsOp(adapter: NotebookAdapter, rawInput: unknown) {
+  const input = assertObject(rawInput ?? {});
+  const notebookPath = optionalString(input, 'notebookPath', {
+    maxLength: LIMITS.MAX_PATH_CHARS
+  });
+  const startIndex = optionalInteger(input, 'startIndex', { min: 0 }) ?? 0;
+  const limit =
+    optionalInteger(input, 'limit', {
+      min: 1,
+      max: LIMITS.MAX_CELLS_RETURNED
+    }) ?? LIMITS.MAX_CELLS_RETURNED;
+  const includeOutputs = optionalBoolean(input, 'includeOutputs') ?? true;
+
+  const panel = adapter.resolvePanel(notebookPath);
+  const visible = adapter.getVisibleCells(panel);
+
+  if (visible.length > 0 && startIndex > visible.length) {
+    return {
+      notebookPath: panel.context.path,
+      totalCells: visible.length,
+      startIndex,
+      cells: []
+    };
+  }
+
+  const slice = visible.slice(startIndex, startIndex + limit);
+  const cells = slice.map(entry =>
+    adapter.toCellInfo(
+      entry.sharedCell,
+      entry.visibleIndex,
+      entry.accessLevel,
+      includeOutputs
+    )
+  );
+
+  return {
+    notebookPath: panel.context.path,
+    totalCells: visible.length,
+    startIndex,
+    cells
+  };
+}
+
+export function getCellAccessOp(
+  adapter: NotebookAdapter,
+  access: IAccessManager,
+  rawInput: unknown
+) {
+  const input = assertObject(rawInput);
+  const notebookPath = optionalString(input, 'notebookPath', {
+    maxLength: LIMITS.MAX_PATH_CHARS
+  });
+  const cellId = optionalString(input, 'cellId');
+  const cellIndex = optionalInteger(input, 'cellIndex', { min: 0 });
+
+  const panel = adapter.resolvePanel(notebookPath);
+  const target = adapter.resolveVisibleCell(panel, { cellId, cellIndex });
+  const provenance = access.getCellProvenance(panel, target.cellId);
+  const executionAttribution = access.getExecutionAttribution(
+    panel,
+    target.cellId
+  );
+
+  return {
+    notebookPath: panel.context.path,
+    cellId: target.cellId,
+    cellIndex: target.visibleIndex,
+    notebookAccessLevel: access.getNotebookAccess(panel),
+    cellAccessLevel: target.accessLevel,
+    provenance,
+    executionAttribution
+  };
+}
+
+export function focusCellOp(adapter: NotebookAdapter, rawInput: unknown) {
+  const input = assertObject(rawInput);
+  const notebookPath = optionalString(input, 'notebookPath', {
+    maxLength: LIMITS.MAX_PATH_CHARS
+  });
+  const cellId = optionalString(input, 'cellId');
+  const cellIndex = optionalInteger(input, 'cellIndex', { min: 0 });
+  const startOffset = optionalInteger(input, 'startOffset', { min: 0 });
+  const endOffset = optionalInteger(input, 'endOffset', { min: 0 });
+  const editMode = optionalBoolean(input, 'editMode') ?? false;
+
+  const panel = adapter.resolvePanel(notebookPath);
+  const target = adapter.resolveVisibleCell(panel, { cellId, cellIndex });
+  adapter.focusCell(panel, target.cellId, {
+    startOffset,
+    endOffset,
+    editMode
+  });
+
+  return {
+    notebookPath: panel.context.path,
+    cellId: target.cellId,
+    cellIndex: target.visibleIndex,
+    focused: true
+  };
+}
+
+function applyInsertCell(
+  adapter: NotebookAdapter,
+  access: IAccessManager,
+  panel: NotebookPanel,
+  cellType: CellType,
+  source: string,
+  anchorCellId: string | null,
+  fallbackRawIndex: number
+) {
+  access.assertNotebookWritable(panel);
+  const shared = adapter.getSharedModel(panel);
+
+  let rawIndex = fallbackRawIndex;
+  if (anchorCellId) {
+    const anchorIdx = shared.cells.findIndex(c => c.getId() === anchorCellId);
+    if (anchorIdx !== -1) {
+      rawIndex = anchorIdx;
+    }
+  }

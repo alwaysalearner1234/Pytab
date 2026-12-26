@@ -1,0 +1,63 @@
+[build-system]
+requires = ["hatchling>=1.18.0", "jupyterlab>=4.2.0,<5", "hatch-nodejs-version>=0.3.2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "jupyterlite-webmcp"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+classifiers = [
+    "Framework :: Jupyter",
+    "Framework :: Jupyter :: JupyterLab",
+    "Framework :: Jupyter :: JupyterLab :: 4",
+    "Framework :: Jupyter :: JupyterLab :: Extensions",
+    "Framework :: Jupyter :: JupyterLab :: Extensions :: Prebuilt",
+    "License :: OSI Approved :: BSD License",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = []
+dynamic = ["version", "description", "authors", "urls", "keywords"]
+
+[project.optional-dependencies]
+lab = ["jupyterlab>=4.2.0,<5"]
+notebook = ["notebook>=7.2.0,<8"]
+lite = ["jupyterlite-core>=0.4.0", "jupyterlite-pyodide-kernel>=0.4.0"]
+
+[tool.hatch.version]
+source = "nodejs"
+
+[tool.hatch.metadata.hooks.nodejs]
+fields = ["description", "authors", "urls", "keywords"]
+
+[tool.hatch.build.targets.sdist]
+artifacts = ["jupyterlite_webmcp/labextension"]
+exclude = [".github", "ui-tests", "node_modules", "deploy"]
+
+[tool.hatch.build.targets.wheel.shared-data]
+"jupyterlite_webmcp/labextension" = "share/jupyter/labextensions/jupyterlite-webmcp"
+"install.json" = "share/jupyter/labextensions/jupyterlite-webmcp/install.json"
+
+[tool.hatch.build.hooks.version]
+path = "jupyterlite_webmcp/_version.py"
+
+[tool.hatch.build.hooks.jupyter-builder]
+dependencies = ["hatch-jupyter-builder>=0.8.3"]
+build-function = "hatch_jupyter_builder.npm_builder"
+ensured-targets = [
+    "jupyterlite_webmcp/labextension/static/style.js",
+    "jupyterlite_webmcp/labextension/package.json"
+]
+skip-if-exists = ["jupyterlite_webmcp/labextension/static/style.js"]
+
+[tool.hatch.build.hooks.jupyter-builder.build-kwargs]
+build_cmd = "build:prod"
+npm = ["jlpm"]
+
+[tool.jupyter-releaser.options]
+version_cmd = "hatch version"
