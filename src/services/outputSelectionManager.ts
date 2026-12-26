@@ -1,13 +1,16 @@
 import { NotebookPanel } from '@jupyterlab/notebook';
 import { Signal } from '@lumino/signaling';
-import { getAllOutputTextForCell } from '../jupyter/notebookAdapter';
+import { getAllOutputTextForCell } from '../jupyter/cellOutput';
 import { LIMITS } from '../limits';
 import { IAccessManager, IOutputSelectionManager } from '../tokens';
 import { IOutputSelectionSnapshot } from '../types';
 import { computeOutputFingerprint } from '../utils/hash';
 
 export class OutputSelectionManager implements IOutputSelectionManager {
-  readonly changed = new Signal<IOutputSelectionManager, void>(this);
+  readonly changed: Signal<IOutputSelectionManager, void> = new Signal<
+    IOutputSelectionManager,
+    void
+  >(this);
 
   private _latest: IOutputSelectionSnapshot | null = null;
   private readonly _attachedPanels = new WeakSet<NotebookPanel>();
@@ -177,12 +180,13 @@ export class OutputSelectionManager implements IOutputSelectionManager {
         navigator.clipboard &&
         typeof navigator.clipboard.writeText === 'function'
       ) {
-        void navigator.clipboard.writeText(verbatimHandoff).catch(() => undefined);
+        void navigator.clipboard
+          .writeText(verbatimHandoff)
+          .catch(() => undefined);
       }
 
       btn.textContent = 'Quoted & copied';
-      note.textContent =
-        'Preparing context does not wake or notify an agent.';
+      note.textContent = 'Preparing context does not wake or notify an agent.';
     });
 
     chip.appendChild(btn);

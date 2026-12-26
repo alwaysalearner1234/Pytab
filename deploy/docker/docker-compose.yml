@@ -1,0 +1,9 @@
+services:
+  pytab:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    image: pytab-webmcp:local
+    ports:
+      - "8080:80"
+    restart: unless-stopped

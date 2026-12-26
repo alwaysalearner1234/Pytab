@@ -4,8 +4,8 @@ dist/
 build/
 coverage/
 .nyc_output/
-jupyterlite_webmcp/labextension/
-jupyterlite_webmcp/_version.py
+pytab_webmcp/labextension/
+pytab_webmcp/_version.py
 *.egg-info/
 .pytest_cache/
 __pycache__/
@@ -16,3 +16,5 @@ ui-tests/test-results/
 ui-tests/playwright-report/
 ui-tests/.shim-site/
 .jupyter/
+content/
+.eslintcache

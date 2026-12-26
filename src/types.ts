@@ -34,6 +34,26 @@ export interface IExecutionAttribution {
   executionCount: number | null;
 }
 
+export interface IAccessPolicyTemplate {
+  id: string;
+  label: string;
+  description: string;
+  notebookLevel: AccessLevel;
+  cellLevel: AccessLevel;
+}
+
+export interface IApprovedPatch {
+  proposalId: string;
+  kind: ProposalKind;
+  toolName: string;
+  cellIds: string[];
+  approvedAt: string;
+  edited: boolean;
+  previousSourceHash?: string;
+  appliedSourceHash?: string;
+  executionCount?: number | null;
+}
+
 export interface ITextSelectionSnapshot {
   text: string;
   startOffset: number;
@@ -94,10 +114,7 @@ export interface IReviewComment {
 }
 
 export type ProposalKind =
-  | 'update_cell'
-  | 'insert_cell'
-  | 'delete_cell'
-  | 'run_cells';
+  'update_cell' | 'insert_cell' | 'delete_cell' | 'run_cells';
 
 export interface IProposalPayload {
   kind: ProposalKind;
@@ -129,6 +146,7 @@ export type ProposalResolution =
       status: 'accepted';
       result: unknown;
       editedSource?: string;
+      proposalId?: string;
     }
   | {
       status: 'denied';
@@ -200,4 +218,20 @@ export interface IToolExecutionEnvelope<T = unknown> {
   content: Array<{ type: 'text'; text: string }>;
   structuredContent: T;
   isError: boolean;
+}
+
+export interface IProposalDeniedResult {
+  status: 'denied';
+  code: 'PROPOSAL_DENIED';
+  reason: string;
+}
+
+export function isProposalDeniedResult(
+  value: unknown
+): value is IProposalDeniedResult {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  const candidate = value as Partial<IProposalDeniedResult>;
+  return candidate.status === 'denied' && candidate.code === 'PROPOSAL_DENIED';
 }

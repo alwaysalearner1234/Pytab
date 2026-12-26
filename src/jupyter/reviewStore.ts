@@ -1,7 +1,7 @@
 import { ISharedNotebook } from '@jupyter/ydoc';
 import { PartialJSONObject } from '@lumino/coreutils';
 import { IReviewComment } from '../types';
-import { WEBMCP_META_KEY } from './accessStore';
+import { readMergedMeta, WEBMCP_META_KEY } from './accessStore';
 
 function readMetaObject(raw: unknown): Record<string, unknown> {
   if (typeof raw === 'object' && raw !== null && !Array.isArray(raw)) {
@@ -13,7 +13,7 @@ function readMetaObject(raw: unknown): Record<string, unknown> {
 export function readNotebookComments(
   sharedModel: ISharedNotebook
 ): IReviewComment[] {
-  const meta = readMetaObject(sharedModel.getMetadata(WEBMCP_META_KEY));
+  const meta = readMergedMeta(key => sharedModel.getMetadata(key));
   if (!Array.isArray(meta.comments)) {
     return [];
   }

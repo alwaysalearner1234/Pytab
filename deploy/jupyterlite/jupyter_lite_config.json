@@ -1,0 +1,8 @@
+{
+  "LiteBuildConfig": {
+    "output_dir": "build/site",
+    "contents": ["content"],
+    "ignore_contents": ["pytab-features-to-add.md"],
+    "federated_extensions": []
+  }
+}

@@ -3,7 +3,9 @@ import { ISignal } from '@lumino/signaling';
 import {
   AccessLevel,
   AgentMode,
+  IAccessPolicyTemplate,
   IActivityEntry,
+  IApprovedPatch,
   ICellDiffRecord,
   ICellPresenceState,
   IExecutionAttribution,
@@ -12,12 +14,35 @@ import {
   IProposalPayload,
   IProvenanceEntry,
   IReviewComment,
+  IToolExecutionEnvelope,
   IWebMCPRegistrationState,
   ProposalResolution,
   ToolCategory,
   WebMCPErrorCode
 } from './types';
 import { NotebookPanel } from '@jupyterlab/notebook';
+import { NotebookAdapter } from './jupyter/notebookAdapter';
+
+export const INotebookAdapter = new Token<NotebookAdapter>(
+  'pytab-webmcp:INotebookAdapter',
+  'Live notebook adapter reading NotebookPanel, sharedModel, and kernel state.'
+);
+
+export interface IWebMCPRegistry {
+  register(): Promise<IWebMCPRegistrationState>;
+  getState(): IWebMCPRegistrationState;
+  executeTool(
+    name: string,
+    rawArgs: unknown,
+    options?: { signal?: AbortSignal }
+  ): Promise<IToolExecutionEnvelope>;
+  dispose(): void;
+}
+
+export const IWebMCPRegistry = new Token<IWebMCPRegistry>(
+  'pytab-webmcp:IWebMCPRegistry',
+  'Shim-resilient registry that owns document.modelContext tool registration.'
+);
 
 export interface IAccessManager {
   readonly changed: ISignal<IAccessManager, void>;
@@ -27,6 +52,9 @@ export interface IAccessManager {
 
   getCellAccess(panel: NotebookPanel, cellId: string): AccessLevel;
   setCellAccess(panel: NotebookPanel, cellId: string, level: AccessLevel): void;
+
+  getPolicyTemplates(): IAccessPolicyTemplate[];
+  applyPolicyTemplate(panel: NotebookPanel, templateId: string): void;
 
   /**
    * Returns effective cell access for visible cells; throws NOTEBOOK_NOT_FOUND
@@ -44,6 +72,17 @@ export interface IAccessManager {
     toolName: string,
     executionCount?: number | null
   ): void;
+
+  getCellApprovedPatches(
+    panel: NotebookPanel,
+    cellId: string
+  ): IApprovedPatch[];
+  recordApprovedPatch(
+    panel: NotebookPanel,
+    cellId: string,
+    patch: IApprovedPatch
+  ): void;
+
   runWithAgentScope<T>(fn: () => T): T;
 
   setExecutionAttribution(
@@ -60,7 +99,7 @@ export interface IAccessManager {
 }
 
 export const IAccessManager = new Token<IAccessManager>(
-  'jupyterlite-webmcp:IAccessManager',
+  'pytab-webmcp:IAccessManager',
   'Manages human-only cell/notebook access levels and edit provenance.'
 );
 
@@ -100,7 +139,7 @@ export interface IReviewManager {
 }
 
 export const IReviewManager = new Token<IReviewManager>(
-  'jupyterlite-webmcp:IReviewManager',
+  'pytab-webmcp:IReviewManager',
   'Manages threaded review comments stored in notebook metadata.'
 );
 
@@ -110,7 +149,10 @@ export interface IActivityLog {
   getEntries(): IActivityEntry[];
   getInFlightCount(): number;
   getLastCompletedAt(): number | null;
-  getCellPresence(notebookPath: string, cellId: string): ICellPresenceState | null;
+  getCellPresence(
+    notebookPath: string,
+    cellId: string
+  ): ICellPresenceState | null;
   getCellDiff(notebookPath: string, cellId: string): ICellDiffRecord | null;
   getRegistrationState(): IWebMCPRegistrationState;
 
@@ -137,7 +179,7 @@ export interface IActivityLog {
 }
 
 export const IActivityLog = new Token<IActivityLog>(
-  'jupyterlite-webmcp:IActivityLog',
+  'pytab-webmcp:IActivityLog',
   'In-memory bounded log of WebMCP tool invocations, timings, and cell presence.'
 );
 
@@ -148,6 +190,7 @@ export interface IProposalManager {
   setMode(mode: AgentMode): void;
 
   getPendingProposals(notebookPath?: string): IPendingProposal[];
+  getProposal(proposalId: string): IPendingProposal | null;
   getProposalForCell(
     notebookPath: string,
     cellId: string
@@ -158,6 +201,11 @@ export interface IProposalManager {
     executor: (editedSource?: string) => Promise<unknown>,
     signal?: AbortSignal
   ): Promise<ProposalResolution>;
+
+  /** Records an inline edit made by the human before accepting a proposal. */
+  updateProposalSource(proposalId: string, editedSource: string): void;
+  /** Discards the inline edit and restores the agent's original proposed source. */
+  revertProposalEdit(proposalId: string): void;
 
   acceptProposal(proposalId: string, editedSource?: string): Promise<void>;
   denyProposal(proposalId: string, reason?: string): void;
@@ -170,7 +218,7 @@ export interface IProposalManager {
 }
 
 export const IProposalManager = new Token<IProposalManager>(
-  'jupyterlite-webmcp:IProposalManager',
+  'pytab-webmcp:IProposalManager',
   'Manages Direct/Propose mode and inline staged tool proposals.'
 );
 
@@ -184,6 +232,6 @@ export interface IOutputSelectionManager {
 }
 
 export const IOutputSelectionManager = new Token<IOutputSelectionManager>(
-  'jupyterlite-webmcp:IOutputSelectionManager',
+  'pytab-webmcp:IOutputSelectionManager',
   'Captures rendered output selections with replacement fingerprints and handoff chip.'
 );

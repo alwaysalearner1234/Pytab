@@ -1,5 +1,5 @@
 /* ==========================================================================
-   jupyterlite-webmcp: Non-shifting presence, staging banners, diff & panel UI
+   pytab-webmcp: Non-shifting presence, staging banners, diff & panel UI
    ========================================================================== */
 
 :root {
@@ -18,27 +18,39 @@
 
 /* Non-shifting cell rings using inset box-shadow */
 .jp-Cell.webmcp-presence-read {
-  box-shadow: inset 3px 0 0 0 var(--webmcp-ring-read), inset 0 0 0 1px var(--webmcp-ring-read);
+  box-shadow:
+    inset 3px 0 0 0 var(--webmcp-ring-read),
+    inset 0 0 0 1px var(--webmcp-ring-read);
 }
 
 .jp-Cell.webmcp-presence-write {
-  box-shadow: inset 3px 0 0 0 var(--webmcp-ring-write), inset 0 0 0 1px var(--webmcp-ring-write);
+  box-shadow:
+    inset 3px 0 0 0 var(--webmcp-ring-write),
+    inset 0 0 0 1px var(--webmcp-ring-write);
 }
 
 .jp-Cell.webmcp-presence-run {
-  box-shadow: inset 3px 0 0 0 var(--webmcp-ring-run), inset 0 0 0 1px var(--webmcp-ring-run);
+  box-shadow:
+    inset 3px 0 0 0 var(--webmcp-ring-run),
+    inset 0 0 0 1px var(--webmcp-ring-run);
 }
 
 .jp-Cell.webmcp-presence-focus {
-  box-shadow: inset 3px 0 0 0 var(--webmcp-ring-focus), inset 0 0 0 1px var(--webmcp-ring-focus);
+  box-shadow:
+    inset 3px 0 0 0 var(--webmcp-ring-focus),
+    inset 0 0 0 1px var(--webmcp-ring-focus);
 }
 
 .jp-Cell.webmcp-presence-error {
-  box-shadow: inset 3px 0 0 0 var(--webmcp-ring-error), inset 0 0 0 1px var(--webmcp-ring-error);
+  box-shadow:
+    inset 3px 0 0 0 var(--webmcp-ring-error),
+    inset 0 0 0 1px var(--webmcp-ring-error);
 }
 
 .jp-Cell.webmcp-presence-propose {
-  box-shadow: inset 4px 0 0 0 var(--webmcp-ring-propose), inset 0 0 0 1px var(--webmcp-ring-propose);
+  box-shadow:
+    inset 4px 0 0 0 var(--webmcp-ring-propose),
+    inset 0 0 0 1px var(--webmcp-ring-propose);
 }
 
 .jp-Cell.webmcp-presence-active {

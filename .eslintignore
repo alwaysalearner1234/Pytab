@@ -1,0 +1,8 @@
+node_modules/
+lib/
+build/
+coverage/
+pytab_webmcp/
+ui-tests/
+tests/
+*.d.ts

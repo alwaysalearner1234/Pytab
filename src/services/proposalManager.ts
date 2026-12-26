@@ -19,7 +19,10 @@ interface IInternalProposal {
 }
 
 export class ProposalManager implements IProposalManager {
-  readonly changed = new Signal<IProposalManager, void>(this);
+  readonly changed: Signal<IProposalManager, void> = new Signal<
+    IProposalManager,
+    void
+  >(this);
 
   private _mode: AgentMode = 'direct';
   private readonly _pending = new Map<string, IInternalProposal>();
@@ -40,11 +43,36 @@ export class ProposalManager implements IProposalManager {
   getPendingProposals(notebookPath?: string): IPendingProposal[] {
     const list: IPendingProposal[] = [];
     for (const item of this._pending.values()) {
-      if (!notebookPath || item.proposal.payload.notebookPath === notebookPath) {
+      if (
+        !notebookPath ||
+        item.proposal.payload.notebookPath === notebookPath
+      ) {
         list.push(item.proposal);
       }
     }
     return list;
+  }
+
+  getProposal(proposalId: string): IPendingProposal | null {
+    return this._pending.get(proposalId)?.proposal ?? null;
+  }
+
+  updateProposalSource(proposalId: string, editedSource: string): void {
+    const entry = this._pending.get(proposalId);
+    if (!entry || entry.settled) {
+      return;
+    }
+    entry.proposal.editedSource = editedSource;
+    this.changed.emit(undefined);
+  }
+
+  revertProposalEdit(proposalId: string): void {
+    const entry = this._pending.get(proposalId);
+    if (!entry || entry.settled) {
+      return;
+    }
+    delete entry.proposal.editedSource;
+    this.changed.emit(undefined);
   }
 
   getProposalForCell(
@@ -134,7 +162,10 @@ export class ProposalManager implements IProposalManager {
     });
   }
 
-  async acceptProposal(proposalId: string, editedSource?: string): Promise<void> {
+  async acceptProposal(
+    proposalId: string,
+    editedSource?: string
+  ): Promise<void> {
     const entry = this._pending.get(proposalId);
     if (!entry || entry.settled) {
       return;
@@ -144,14 +175,13 @@ export class ProposalManager implements IProposalManager {
 
     try {
       const finalSource =
-        editedSource !== undefined
-          ? editedSource
-          : entry.proposal.editedSource;
+        editedSource !== undefined ? editedSource : entry.proposal.editedSource;
       const result = await entry.executor(finalSource);
       entry.resolve({
         status: 'accepted',
         result,
-        editedSource: finalSource
+        editedSource: finalSource,
+        proposalId: entry.proposal.id
       });
     } catch (err) {
       entry.reject(err);

@@ -11,7 +11,9 @@ import {
 } from '../types';
 
 export class ActivityLog implements IActivityLog {
-  readonly changed = new Signal<IActivityLog, void>(this);
+  readonly changed: Signal<IActivityLog, void> = new Signal<IActivityLog, void>(
+    this
+  );
 
   private readonly _entries: IActivityEntry[] = [];
   private readonly _cellPresence = new Map<string, ICellPresenceState>();
@@ -97,10 +99,10 @@ export class ActivityLog implements IActivityLog {
         input.category === 'read'
           ? 'Reading…'
           : input.category === 'write'
-          ? 'Applying…'
-          : input.category === 'run'
-          ? 'Running…'
-          : 'Focusing…';
+            ? 'Applying…'
+            : input.category === 'run'
+              ? 'Running…'
+              : 'Focusing…';
 
       for (const cellId of input.cellIds) {
         this._cellPresence.set(this._cellKey(input.notebookPath, cellId), {
@@ -167,8 +169,8 @@ export class ActivityLog implements IActivityLog {
             outcome.status === 'success'
               ? 'Done'
               : outcome.status === 'denied'
-              ? 'Denied'
-              : 'Failed',
+                ? 'Denied'
+                : 'Failed',
           toolName: entry.toolName,
           durationMs,
           errorCode: outcome.errorCode as WebMCPErrorCode | undefined,

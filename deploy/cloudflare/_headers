@@ -1,0 +1,8 @@
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: credentialless
+  Cross-Origin-Resource-Policy: same-origin
+  Permissions-Policy: interest-cohort=()
+
+/webmcp-shim.js
+  Cache-Control: no-store

@@ -5,7 +5,7 @@ import {
   invalidArgumentError,
   notebookAccessDeniedError
 } from '../errors';
-import { getAllOutputTextForCell } from '../jupyter/notebookAdapter';
+import { getAllOutputTextForCell } from '../jupyter/cellOutput';
 import { reanchorTextAnchor } from '../jupyter/reanchor';
 import {
   readNotebookComments,
@@ -28,7 +28,10 @@ function createId(prefix: string): string {
 }
 
 export class ReviewManager implements IReviewManager {
-  readonly changed = new Signal<IReviewManager, void>(this);
+  readonly changed: Signal<IReviewManager, void> = new Signal<
+    IReviewManager,
+    void
+  >(this);
   private readonly _observedPanels = new WeakSet<NotebookPanel>();
 
   constructor(private readonly _access: IAccessManager) {}
@@ -195,19 +198,28 @@ export class ReviewManager implements IReviewManager {
     }
     const shared = panel.model?.sharedModel;
     if (!shared) {
-      throw invalidArgumentError('commentId', `Comment "${commentId}" not found.`);
+      throw invalidArgumentError(
+        'commentId',
+        `Comment "${commentId}" not found.`
+      );
     }
     const all = readNotebookComments(shared);
     const idx = all.findIndex(c => c.id === commentId);
     if (idx === -1) {
-      throw invalidArgumentError('commentId', `Comment "${commentId}" not found.`);
+      throw invalidArgumentError(
+        'commentId',
+        `Comment "${commentId}" not found.`
+      );
     }
     const target = all[idx];
     if (
       input.author === 'agent' &&
       this._access.getCellAccess(panel, target.anchor.cellId) === 'none'
     ) {
-      throw invalidArgumentError('commentId', `Comment "${commentId}" not found.`);
+      throw invalidArgumentError(
+        'commentId',
+        `Comment "${commentId}" not found.`
+      );
     }
 
     const now = new Date().toISOString();
@@ -249,15 +261,24 @@ export class ReviewManager implements IReviewManager {
   ): IReviewComment {
     const shared = panel.model?.sharedModel;
     if (!shared) {
-      throw invalidArgumentError('commentId', `Comment "${commentId}" not found.`);
+      throw invalidArgumentError(
+        'commentId',
+        `Comment "${commentId}" not found.`
+      );
     }
     const all = readNotebookComments(shared);
     const idx = all.findIndex(c => c.id === commentId);
     if (idx === -1) {
-      throw invalidArgumentError('commentId', `Comment "${commentId}" not found.`);
+      throw invalidArgumentError(
+        'commentId',
+        `Comment "${commentId}" not found.`
+      );
     }
     if (this._access.getCellAccess(panel, all[idx].anchor.cellId) === 'none') {
-      throw invalidArgumentError('commentId', `Comment "${commentId}" not found.`);
+      throw invalidArgumentError(
+        'commentId',
+        `Comment "${commentId}" not found.`
+      );
     }
 
     const updated: IReviewComment = {

@@ -20,7 +20,7 @@ export function requireString(
   if (typeof val !== 'string') {
     throw invalidArgumentError(key, 'Expected a string.');
   }
-  const minLen = options?.allowEmpty ? 0 : options?.minLength ?? 1;
+  const minLen = options?.allowEmpty ? 0 : (options?.minLength ?? 1);
   if (val.length < minLen) {
     throw invalidArgumentError(
       key,
@@ -109,10 +109,7 @@ export function optionalEnum<T extends string>(
     return undefined;
   }
   if (typeof val !== 'string' || !allowed.includes(val as T)) {
-    throw invalidArgumentError(
-      key,
-      `Expected one of: ${allowed.join(', ')}.`
-    );
+    throw invalidArgumentError(key, `Expected one of: ${allowed.join(', ')}.`);
   }
   return val as T;
 }

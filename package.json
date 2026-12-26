@@ -1,6 +1,6 @@
 {
-  "name": "jupyterlite-webmcp",
-  "version": "0.1.0",
+  "name": "pytab-webmcp",
+  "version": "0.2.0",
   "description": "Staged, shim-resilient WebMCP JupyterLab/JupyterLite/Notebook 7 frontend extension exposing live notebooks via document.modelContext.registerTool()",
   "keywords": [
     "jupyter",
@@ -10,13 +10,13 @@
     "webmcp",
     "mcp"
   ],
-  "homepage": "https://github.com/jupyterlite-webmcp/jupyterlite-webmcp",
+  "homepage": "https://github.com/alwaysalearner1234/Pytab",
   "bugs": {
-    "url": "https://github.com/jupyterlite-webmcp/jupyterlite-webmcp/issues"
+    "url": "https://github.com/alwaysalearner1234/Pytab/issues"
   },
   "license": "BSD-3-Clause",
   "author": {
-    "name": "jupyterlite-webmcp contributors"
+    "name": "PyTab contributors"
   },
   "files": [
     "lib/**/*.{d.ts,eot,gif,html,jpg,js,js.map,json,png,svg,woff2,ttf}",
@@ -28,30 +28,32 @@
   "style": "style/index.css",
   "repository": {
     "type": "git",
-    "url": "https://github.com/jupyterlite-webmcp/jupyterlite-webmcp.git"
+    "url": "https://github.com/alwaysalearner1234/Pytab.git"
   },
   "scripts": {
-    "build": "jlpm build:lib && jlpm build:labextension:dev",
-    "build:prod": "jlpm clean && jlpm build:lib:prod && jlpm build:labextension",
+    "build": "npm run build:lib && npm run build:labextension:dev",
+    "build:prod": "npm run clean && npm run build:lib:prod && npm run build:labextension",
     "build:labextension": "jupyter labextension build .",
     "build:labextension:dev": "jupyter labextension build --development True .",
     "build:lib": "tsc --sourceMap",
     "build:lib:prod": "tsc",
-    "clean": "jlpm clean:lib && jlpm clean:labextension",
+    "clean": "npm run clean:lib && npm run clean:labextension",
     "clean:lib": "rimraf lib tsconfig.tsbuildinfo",
-    "clean:labextension": "rimraf jupyterlite_webmcp/labextension",
+    "clean:labextension": "rimraf pytab_webmcp/labextension",
     "eslint": "eslint . --ext .ts,.tsx --fix",
     "eslint:check": "eslint . --ext .ts,.tsx",
-    "lint": "jlpm prettier:check && jlpm eslint:check",
+    "lint": "npm run prettier:check && npm run eslint:check",
     "prettier": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\" \"style/**/*.css\"",
     "prettier:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\" \"style/**/*.css\"",
     "test": "jest",
     "watch": "run-p watch:src watch:labextension",
     "watch:src": "tsc -w --sourceMap",
-    "watch:labextension": "jupyter labextension watch ."
+    "watch:labextension": "jupyter labextension watch .",
+    "test:e2e": "cd ui-tests && npx playwright test",
+    "serve:lite": "bash ui-tests/make-shim-site.sh"
   },
   "dependencies": {
-    "@jupyter/ydoc": "^2.0.0",
+    "@jupyter/ydoc": "^3.0.0 || ^4.0.0",
     "@jupyterlab/application": "^4.2.0",
     "@jupyterlab/apputils": "^4.2.0",
     "@jupyterlab/cells": "^4.2.0",
@@ -89,7 +91,7 @@
   "styleModule": "style/index.js",
   "jupyterlab": {
     "extension": true,
-    "outputDir": "jupyterlite_webmcp/labextension",
+    "outputDir": "pytab_webmcp/labextension",
     "sharedPackages": {
       "@jupyter/ydoc": {
         "bundled": false,

@@ -29,6 +29,8 @@ export const LIMITS = {
   MAX_ACTIVITY_LOG_ENTRIES: 150,
   /** Maximum number of coalesced provenance entries stored per cell. */
   MAX_PROVENANCE_ENTRIES_PER_CELL: 25,
+  /** Maximum number of approved agent patches retained per cell. */
+  MAX_APPROVED_PATCHES_PER_CELL: 25,
   /** Maximum path string length. */
   MAX_PATH_CHARS: 1024,
   /** Recent-invocation window (ms) during which status bar mentions recent agent activity. */

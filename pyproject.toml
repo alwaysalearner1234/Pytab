@@ -3,7 +3,7 @@ requires = ["hatchling>=1.18.0", "jupyterlab>=4.2.0,<5", "hatch-nodejs-version>=
 build-backend = "hatchling.build"
 
 [project]
-name = "jupyterlite-webmcp"
+name = "pytab-webmcp"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.9"
@@ -36,24 +36,24 @@ source = "nodejs"
 fields = ["description", "authors", "urls", "keywords"]
 
 [tool.hatch.build.targets.sdist]
-artifacts = ["jupyterlite_webmcp/labextension"]
+artifacts = ["pytab_webmcp/labextension"]
 exclude = [".github", "ui-tests", "node_modules", "deploy"]
 
 [tool.hatch.build.targets.wheel.shared-data]
-"jupyterlite_webmcp/labextension" = "share/jupyter/labextensions/jupyterlite-webmcp"
-"install.json" = "share/jupyter/labextensions/jupyterlite-webmcp/install.json"
+"pytab_webmcp/labextension" = "share/jupyter/labextensions/pytab-webmcp"
+"install.json" = "share/jupyter/labextensions/pytab-webmcp/install.json"
 
 [tool.hatch.build.hooks.version]
-path = "jupyterlite_webmcp/_version.py"
+path = "pytab_webmcp/_version.py"
 
 [tool.hatch.build.hooks.jupyter-builder]
 dependencies = ["hatch-jupyter-builder>=0.8.3"]
 build-function = "hatch_jupyter_builder.npm_builder"
 ensured-targets = [
-    "jupyterlite_webmcp/labextension/static/style.js",
-    "jupyterlite_webmcp/labextension/package.json"
+    "pytab_webmcp/labextension/static/style.js",
+    "pytab_webmcp/labextension/package.json"
 ]
-skip-if-exists = ["jupyterlite_webmcp/labextension/static/style.js"]
+skip-if-exists = ["pytab_webmcp/labextension/static/style.js"]
 
 [tool.hatch.build.hooks.jupyter-builder.build-kwargs]
 build_cmd = "build:prod"

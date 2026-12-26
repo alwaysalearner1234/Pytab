@@ -38,6 +38,33 @@ Existing notebook AI workflows fail to capture this live session state:
 
 ---
 
+## Guardrails: Policy Templates & Audit Trail
+
+Access controls stay **human-only**. The Access tab exposes reusable presets that write `write`, `read`, or `none` into notebook and cell metadata in one click:
+
+| Template | Notebook | Cells | Effect |
+| :--- | :--- | :--- | :--- |
+| Full access | `write` | `write` | Default; agents may edit and run. |
+| Read-only notebook | `read` | `read` | Every mutation returns `NOTEBOOK_ACCESS_DENIED`. |
+| Hidden notebook | `none` | `none` | The notebook looks nonexistent to every tool. |
+| Read-only cells | `write` | `read` | Notebook actions stay available; cell edits are denied. |
+| Hidden cells | `write` | `none` | Cell targets return `CELL_NOT_FOUND`. |
+
+Each accepted proposal is recorded in cell metadata as an approved patch with its `previousSourceHash`, `appliedSourceHash`, execution count, and whether the human edited the source before accepting. Cell provenance distinguishes `human` from `agent` edits with timestamps, and all writes go through `sharedModel` APIs so agent edits, comments, and provenance compose with live Yjs sessions (for example `jupyter-collaboration`).
+
+## Testing & QA
+
+```bash
+npm install
+npm test                 # Jest unit suites (65 tests: hashing, diffs, access, proposals, adapter)
+npm run lint             # Prettier + ESLint
+npm run build:lib        # TypeScript compile
+bash scripts/build-jupyterlite.sh   # JupyterLite + Pyodide site with COOP/COEP headers
+cd ui-tests && npm install && npx playwright install chromium && npx playwright test
+```
+
+Playwright suites inject a `document.modelContext` shim to verify registration of all 22 tools, round-trip execution, Propose/Deny for update/insert/delete/run, moved-cell proposal persistence, and behavior when WebMCP is unavailable.
+
 ## Architecture & Decoupled Plugin Topology
 
 PyTab enforces a strict one-way dependency chain with zero cycles and no DOM/CSS selectors on any correctness path:

@@ -131,7 +131,10 @@ export async function kernelActionOp(
   rawInput: unknown
 ) {
   const input = assertObject(rawInput);
-  const action = requireEnum(input, 'action', ['interrupt', 'restart'] as const);
+  const action = requireEnum(input, 'action', [
+    'interrupt',
+    'restart'
+  ] as const);
   const notebookPath = optionalString(input, 'notebookPath', {
     maxLength: LIMITS.MAX_PATH_CHARS
   });
@@ -144,10 +147,7 @@ export async function kernelActionOp(
   };
 }
 
-export function exportNotebookOp(
-  adapter: NotebookAdapter,
-  rawInput: unknown
-) {
+export function exportNotebookOp(adapter: NotebookAdapter, rawInput: unknown) {
   const input = assertObject(rawInput ?? {});
   const notebookPath = optionalString(input, 'notebookPath', {
     maxLength: LIMITS.MAX_PATH_CHARS
