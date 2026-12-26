@@ -17,6 +17,7 @@ else
 fi
 
 python3 -m pip install --quiet \
+  "jupyterlab>=4.2.0,<5" \
   "jupyterlite-core>=0.4.0" \
   "jupyterlite-pyodide-kernel>=0.4.0"
 
